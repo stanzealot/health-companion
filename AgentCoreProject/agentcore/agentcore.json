@@ -1,0 +1,95 @@
+{
+  "name": "AgentCoreProject",
+  "version": 2,
+  "managedBy": "CDK",
+  "runtimes": [
+    {
+      "name": "HealthCompanionAgent",
+      "build": "CodeZip",
+      "entrypoint": "main.py",
+      "codeLocation": "app/HealthCompanionAgent",
+      "runtimeVersion": "PYTHON_3_14",
+      "envVars": [
+        {
+          "name": "BEDROCK_MODEL_ID",
+          "value": "us.anthropic.claude-sonnet-5-5"
+        },
+        {
+          "name": "GATEWAY_SCOPE",
+          "value": "workshop-gateway/invoke"
+        },
+        {
+          "name": "GUARDRAIL_ID",
+          "value": "ty0u5km6vrl0"
+        },
+        {
+          "name": "GUARDRAIL_VERSION",
+          "value": "1"
+        }
+      ],
+      "protocol": "HTTP",
+      "additionalPolicies": [
+        "arn:aws:iam::813822556583:policy/workshop-agent-runtime-policy"
+      ]
+    }
+  ],
+  "memories": [
+    {
+      "name": "health_memory",
+      "eventExpiryDuration": 7,
+      "strategies": [
+        {
+          "type": "USER_PREFERENCE",
+          "namespaceTemplates": [
+            "/users/{actorId}/preferences"
+          ]
+        }
+      ]
+    }
+  ],
+  "knowledgeBases": [],
+  "credentials": [
+    {
+      "authorizerType": "OAuthCredentialProvider",
+      "name": "workshop-gateway-oauth",
+      "vendor": "CustomOauth2",
+      "clientId": "125dgk64g2e8b9cgukel203muk",
+      "discoveryUrl": "https://cognito-idp.us-west-2.amazonaws.com/us-west-2_Z6N3UMVOy/.well-known/openid-configuration",
+      "scopes": [
+        "workshop-gateway/invoke"
+      ]
+    }
+  ],
+  "evaluators": [],
+  "onlineEvalConfigs": [],
+  "agentCoreGateways": [
+    {
+      "name": "workshop-gateway",
+      "protocolType": "MCP",
+      "targets": [
+        {
+          "name": "health",
+          "targetType": "lambdaFunctionArn",
+          "lambdaFunctionArn": {
+            "lambdaArn": "arn:aws:lambda:us-west-2:813822556583:function:workshop-health-tools",
+            "toolSchemaFile": "tool_specs/health.json"
+          }
+        }
+      ],
+      "authorizerType": "CUSTOM_JWT",
+      "authorizerConfiguration": {
+        "customJwtAuthorizer": {
+          "discoveryUrl": "https://cognito-idp.us-west-2.amazonaws.com/us-west-2_Z6N3UMVOy/.well-known/openid-configuration",
+          "allowedClients": [
+            "125dgk64g2e8b9cgukel203muk"
+          ]
+        }
+      },
+      "enableSemanticSearch": false,
+      "exceptionLevel": "NONE"
+    }
+  ],
+  "policyEngines": [],
+  "configBundles": [],
+  "harnesses": []
+}
